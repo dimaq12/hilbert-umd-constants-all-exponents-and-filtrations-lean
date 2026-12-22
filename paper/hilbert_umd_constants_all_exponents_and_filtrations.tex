@@ -1,0 +1,487 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Hilbert transform and unconditionality constants of the spaces of Lorist and van Neerven, for all exponents and for sigma-finite filtrations},
+  pdfauthor={Dmitry Serikov}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\leannote}[1]{\par\smallskip\noindent{\footnotesize\raggedright Lean: #1.\par}\smallskip}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\ud}{\,\mathrm{d}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\bdy}{\beta^{\mathrm{dy}}}
+
+\title[Hilbert transform and unconditionality constants]{Hilbert transform and unconditionality constants of the spaces of Lorist and van Neerven, for all exponents and for $\sigma$-finite filtrations}
+\author{Dmitry Serikov}
+\email{dmitry.serikoff@gmail.com}
+\subjclass[2020]{Primary 46B20; Secondary 42A50, 42B25, 46B09, 60G46, 68V20}
+\keywords{Hilbert transform, UMD spaces, martingale transforms, extrapolation, finite-dimensional Banach spaces}
+\date{December 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\begin{abstract}
+Lorist and van Neerven constructed spaces $X_n$ and $Y_n$ of dimension $2^n$ with $\hbar_{p,X_n}\eqsim_pn$, $\beta_{p,X_n}\eqsim_p\sqrt n$, $\beta_{p,Y_n}\eqsim_pn$ and $\hbar_{p,Y_n}\eqsim_p\sqrt n$ for $1<p<\infty$, and formalised the case $p=2$ in Lean~4. With their definitions, we formalise all exponents $1<p<\infty$, over $\R$ and over $\C$, for principal values and arbitrary $\sigma$-finite filtrations, adding the case $p\ne2$ and the upper constants $39$ and $5$ of order $\sqrt n$ at $p=2$ to their development; the passage from dyadic martingales to $\sigma$-finite filtrations for $1\le p<\infty$ is also formalised in the Tau~Ceti library and is proved here independently. The lower bound for $\hbar_{2,Y_n}$ comes from an integral identity on a dyadic tree, and the passage to $p\ne2$ uses a quantitative extrapolation theorem for the Hilbert transform in finite-dimensional spaces.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection*{The two constants}
+Let $E$ be a Banach space over $\K\in\{\R,\C\}$ and let $1<p<\infty$. For $f\in C^1_{\mathrm c}(\R;E)$ let
+\[
+Hf(x)=\lim_{\eps\downarrow0}\frac1\pi\int_{\abs{x-y}>\eps}\frac{f(y)}{x-y}\ud y,\qquad x\in\R .
+\]
+The constant $\hbar_{p,E}$ is the least $C$ such that $\norm{Hf}_{L^p(\R;E)}\le C\norm f_{L^p(\R;E)}$ for all such $f$. The constant $\beta_{p,E}$ is the least $C$ such that
+\begin{equation}\label{eq:umd}
+\Bigl\lVert\sum_{k=1}^m\eps_k(f_k-f_{k-1})\Bigr\rVert_{L^p(S;E)}\le C\,\norm{f_m-f_0}_{L^p(S;E)}
+\end{equation}
+for all $E$-valued $L^p$-martingales $(f_k)_{k=0}^m$ with respect to $\sigma$-finite filtrations on $\sigma$-finite measure spaces $S$ and all $\eps_k\in\K$ with $\abs{\eps_k}=1$.
+\leannote{\lean{HilbertUMD.hilbertTrunc}, \lean{HilbertUMD.IsHilbertPV}, \lean{HilbertUMD.HilbertBound}, \lean{HilbertUMD.hilbertConstant}, \lean{HilbertUMD.Paper.hbar}, \lean{HilbertUMD.IsLpMartingale}, \lean{HilbertUMD.differenceSum}, \lean{HilbertUMD.martingaleTransform}, \lean{HilbertUMD.UMDBound}, \lean{HilbertUMD.umdConstant}, \lean{HilbertUMD.Paper.beta}}
+
+By results of Burkholder~\cite{Bu83} and Bourgain~\cite{Bo83}, $\hbar_{p,E}\le2\beta_{p,E}^2$ and $\beta_{p,E}\le2\hbar_{p,E}^2$; see also \cite[Section~1]{LvN}. Lorist and van Neerven~\cite{LvN} proved that neither square can be replaced by a smaller power. They defined spaces $X_n$ and $Y_n$ of dimension $2^n$, whose definition is recalled in Section~\ref{sec:spaces}, and proved the following two results \cite[Theorem~1.1 and Corollary~1.3]{LvN}.
+
+\begin{theorem}[Lorist and van Neerven]\label{thm:two}
+There are constants $c,C>0$ such that for all $n\ge1$ and $\K\in\{\R,\C\}$ the spaces $X_n$ and $Y_n$ have dimension $2^n$ and
+\begin{align*}
+cn&\le\hbar_{2,X_n}\le Cn, & c\sqrt n&\le\beta_{2,X_n}\le C\sqrt n,\\
+cn&\le\beta_{2,Y_n}\le Cn, & c\sqrt n&\le\hbar_{2,Y_n}\le C\sqrt n .
+\end{align*}
+\end{theorem}
+\leannote{\lean{HilbertUMD.Paper.Theorem11Bounds}, \lean{HilbertUMD.Comparison.theorem_1_1}}
+
+\begin{theorem}[Lorist and van Neerven]\label{thm:all}
+For every $p\in(1,\infty)$ there are constants $c,C>0$, which depend on $p$ only, such that for all $n\ge1$ and $\K\in\{\R,\C\}$
+\begin{align*}
+cn&\le\hbar_{p,X_n}\le Cn, & c\sqrt n&\le\beta_{p,X_n}\le C\sqrt n,\\
+cn&\le\beta_{p,Y_n}\le Cn, & c\sqrt n&\le\hbar_{p,Y_n}\le C\sqrt n .
+\end{align*}
+\end{theorem}
+\leannote{\lean{ExponentBounds}, \lean{HilbertUMD.Comparison.corollary_1_3}}
+
+In \cite{LvN} the second result is stated for $p\ne2$, the case $p=2$ being the first one. Theorem~\ref{thm:two} is completely formalised by its authors in \cite{LN26Lean}, over both scalar fields; according to the documentation, Theorem~\ref{thm:all} is outside the scope of that development. We prove both theorems, in part by other arguments, and formalise the proofs. We prove Theorem~\ref{thm:two} with the following constants.
+
+\begin{theorem}\label{thm:explicit}
+For all $n\ge0$ and $\K\in\{\R,\C\}$,
+\begin{align*}
+\frac n7&\le\hbar_{2,X_n}\le n+1, & \frac{\sqrt n}6&\le\beta_{2,X_n}\le39\sqrt{n+1},\\
+\frac{2n}3&\le\beta_{2,Y_n}\le n+1, & \frac{\sqrt n}6&\le\hbar_{2,Y_n}\le5\sqrt{n+1}.
+\end{align*}
+\end{theorem}
+\leannote{\lean{bounds_real}, \lean{bounds_complex}}
+
+The orders of magnitude are those of \cite{LvN}. The tighter small-$n$ bounds $\min\{n+1,\cdot\}$ and $\beta_{2,Y_n}\ge(2n+1)/3$ are already established in \cite{LvN} and \cite{Ser26b} and are not repeated in Theorem~\ref{thm:explicit} or Table~\ref{tab:constants}. We do not show that any of these constants is optimal.
+
+\subsection*{Relation to the formal development of Lorist and van Neerven}
+The development \cite{LN26Lean} contains, besides Theorem~\ref{thm:two}, a version with explicit constants for $n\ge1$ (the theorem \texttt{main\_theorem\_p2\_quantitative}). Table~\ref{tab:constants} compares it with \cite[Remark~1.2]{LvN} and with Theorem~\ref{thm:explicit}.
+\begin{table}[ht]
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lccc@{}}
+\hline
+ & \cite[Remark~1.2]{LvN} & \cite{LN26Lean} & Theorem~\ref{thm:explicit}\\
+\hline
+$\hbar_{2,X_n}\ge$ & $\frac n7$ & $\frac{n+1}7$ & $\frac n7$\\
+$\hbar_{2,X_n}\le$ & $n+1$ & $n+1$ & $n+1$\\
+$\beta_{2,X_n}\ge$ & $\sqrt{n/14}$ & $\frac1{4\sqrt2}\sqrt{n+1}$ & $\frac16\sqrt n$\\
+$\beta_{2,X_n}\le$, $\K=\R$ & $\min\{n+1,176\sqrt{n+1}\}$ & $\min\{n+1,285\sqrt{n+1}\}$ & $39\sqrt{n+1}$\\
+$\beta_{2,X_n}\le$, $\K=\C$ & $\min\{n+1,351\sqrt{n+1}\}$ & $\min\{n+1,448\sqrt{n+1}\}$ & $39\sqrt{n+1}$\\
+$\beta_{2,Y_n}\ge$ & $\frac{2n}3$ & $\frac{2n}3$ & $\frac{2n}3$\\
+$\beta_{2,Y_n}\le$ & $n+1$ & $n+1$ & $n+1$\\
+$\hbar_{2,Y_n}\ge$ & $\sqrt{n/3}$ & $\frac\delta{\sqrt2}\sqrt{n+1}$ & $\frac16\sqrt n$\\
+$\hbar_{2,Y_n}\le$ & $\min\{n+1,40\sqrt{n+1}\}$ & $\min\{n+1,57\sqrt{n+1}\}$ & $5\sqrt{n+1}$\\
+\hline
+\end{tabular}
+\medskip
+\caption{Bounds at the exponent two, with $\delta=\frac2\pi\log\frac{27}{16}\approx0.333$. The small-$n$ bounds $\min\{n+1,\cdot\}$ and $(2n+1)/3$ of \cite{LvN,Ser26b} are not repeated in the last column.}\label{tab:constants}
+\end{table}
+
+Thus our lower bounds of order $\sqrt n$ are weaker than both others, and our upper bounds of order $\sqrt n$ have smaller constants. The latter improve on the bound $n+1$ only for $n\ge1521$ in the case of $X_n$ and for $n\ge25$ in the case of $Y_n$.
+
+In \cite{LvN} the two lower bounds of order $\sqrt n$ are deduced from the bounds of order $n$ by the quadratic inequalities. In \cite{LN26Lean} they are already proved directly, without these inequalities. For $\beta_{2,X_n}$ our test martingale is, up to a common sign and the starting value of the transform, the one used there; we bound its fourth moment to obtain the estimate for all exponents. For $\hbar_{2,Y_n}$ we test with the same functions and evaluate the result by a different argument. Moreover, \cite{LN26Lean} contains a proof that for $p=2$ the unconditionality constant of an operator between Banach spaces is the same for dyadic martingales and for $\sigma$-finite filtrations (the theorem \texttt{umdBound\_two\_iff\_finiteDyadicTerminalBound}). Theorem~\ref{thm:dyadic} below establishes this, for the identity operator and $1\le p<\infty$, by a different proof; the same passage for $1\le p<\infty$ is also formalised in the Tau~Ceti library~\cite{TauCeti}.
+
+The present development adds to \cite{LN26Lean} a formalisation of Theorem~\ref{thm:all}, that is, of \cite[Corollary~1.3]{LvN}, together with the extrapolation theorems on which it depends; the equality of the two unconditionality constants for $p\ne2$ (also formalised independently in Tau~Ceti~\cite{TauCeti}); and the constants $39$ and $5$. The definitions of the spaces and of the two constants are taken from \cite{LN26Lean}; see Section~\ref{sec:formal}.
+
+\subsection*{Ingredients}
+The upper bounds for $\hbar_{2,Y_n}$ and $\hbar_{2,X_n}$ and the lower bound for $\hbar_{2,X_n}$ are those of the earlier paper \cite{Ser26b} of the author. The bound $39\sqrt{n+1}$ for the transforms of \emph{dyadic} martingales in $X_n$ and the extrapolation theorem for such transforms are taken from \cite{Ser26a}; the corresponding parts of the Lean code are included here. The main new arguments are the following.
+
+\emph{(i) From dyadic martingales to $\sigma$-finite filtrations} (Section~\ref{sec:filtration}). The reduction of the unconditionality constant to dyadic martingales by means of a zigzag-concave envelope is due to Burkholder~\cite{Bu81,Bu84}; see \cite[Section~4.5, Theorem~4.5.6]{HNVW1}. In \cite[Section~2.1]{LvN} it is recalled that the constant does not change on passing to the dyadic filtration of $[0,1)$, and for $p=2$ a formal proof is part of \cite{LN26Lean}. For $1\le p<\infty$ the same passage via Burkholder's zigzag-concave envelope is formalised in Tau~Ceti~\cite{TauCeti} (\nolinkurl{CubeBound.eLpNorm_scalarTransform_le_of_martingaleOnCover}, December~2026). The proof in Section~\ref{sec:filtration} is independent of Tau~Ceti and tailored to the definitions of \cite{LN26Lean} (finite filtrations on \texttt{Fin (m + 1)} and the difference $f_m-f_0$); it applies Jensen's inequality to the zigzag-concave envelope without approximating the filtration.
+
+\emph{(ii) The lower bound for $\hbar_{2,Y_n}$} (Section~\ref{sec:energy}). For the indicator functions $f_i$ of $2^n$ adjacent intervals of the same length the integral of $\sum_if_i\abs{(D_nHf)_i}^2$ is computed by induction over the tree, and each interval of the tree contributes at least a fixed multiple of its length.
+
+\emph{(iii) The lower bound for $\beta_{p,X_n}$} (Section~\ref{sec:walk}). The constant is tested on the martingale of the unit vectors; the values of its alternating transform perform a random walk with steps $\pm\frac13$. This yields $\beta_{p,X_n}\ge\sqrt n/1944$ for all $p\ge1$.
+
+\emph{(iv) Extrapolation} (Section~\ref{sec:extrapolation}). Theorem~\ref{thm:all} is deduced in \cite{LvN} from the case $p=2$ by quantitative extrapolation theorems for martingale transforms \cite[Theorem~4.2.7]{HNVW1} and for singular integrals \cite[Theorem~11.2.5]{HNVW3}. We prove the following quantitative version for the Hilbert transform.
+
+\begin{theorem}\label{thm:extrapolation}
+Let $1<p,q<\infty$. There is a constant $c=c_{p,q}\ge1$ such that $\hbar_{q,E}\le c\,(\hbar_{p,E}+1)$ for all finite-dimensional real Banach spaces $E$.
+\end{theorem}
+\leannote{\lean{HilbertEstimate}, \lean{Extrapolation.exists_extrapolation}}
+
+Theorem~\ref{thm:extrapolation} is classical \cite{FS72}, \cite[Theorem~11.2.5]{HNVW3}. We give a proof following the Fefferman--Stein sharp-function scheme from three elementary facts: the weak type estimate for the maximal function on the line, a comparison of a function with its mean oscillations on dyadic intervals, and duality. The restriction to finite dimension is a limitation of the formalisation (used only in the duality argument), not of the theorem itself.
+
+Domelevo and Petermichl compare the Hilbert transform with a dyadic shift with linear bounds in both directions \cite[Theorems~2.1 and~2.2]{DP26}, which reduces the comparison of $\hbar$ and $\beta$ to dyadic shifts; this is not used here.
+
+\subsection*{Formalisation}
+All theorems, propositions, lemmas and corollaries of this paper are proved in Lean~4 with Mathlib, without hypotheses taken from the literature. Remarks and the comparisons with other constants in this introduction are not formalised. Each statement is followed by the names of its declarations. They belong to the namespace \texttt{HilbertUmdAllExponents}, which is omitted, or to the namespace \texttt{HilbertUMD}. The definitions of the spaces and of the two constants, in the namespace \texttt{HilbertUMD}, are reproduced from the statement file of \cite{LN26Lean} and adapted to Lean~4.36.0; see Section~\ref{sec:formal}. Thus Theorem~\ref{thm:two} is proved with the definitions of its authors, but in another version of Lean and Mathlib and with new proofs of the propositions which enter the construction of the norms.
+
+\section{The spaces}\label{sec:spaces}
+
+Let $N=2^n$, and let the coordinates of $x\in\K^N$ be indexed by the leaves $0,\dots,N-1$ of the binary tree of depth $n$, whose nodes are the dyadic blocks. Let
+\[
+\norm x_{H_n}=\Bigl(\sum_I\Bigl\lvert\sum_{j\in I}x_j\Bigr\rvert^2\Bigr)^{1/2},\qquad
+\norm x_{E_n}=\inf_{u\in\K^N}\bigl(\norm u_{\ell^1}+\norm{x-u}_{H_n}\bigr),
+\]
+where $I$ runs through all blocks. Let $(\Sigma x)_i=\sum_{j\le i}x_j$, and let
+\begin{equation}\label{eq:Dn}
+D_0=(1),\qquad D_{s}=\begin{pmatrix}D_{s-1}&(-1)^{s}J\\(-1)^{s}J&D_{s-1}\end{pmatrix},
+\end{equation}
+where all entries of $J$ are $1$. For a linear map $T$ of $\K^N$ we put $\norm x_T=\max\{\norm{Tx}_{\ell^\infty},\norm x_{E_n}\}$. Then $X_n$ and $Y_n$ are the space $\K^N$ with the norms $\norm\cdot_\Sigma$ and $\norm\cdot_{D_n}$.
+\leannote{\lean{HilbertUMD.Leaf}, \lean{HilbertUMD.Node}, \lean{HilbertUMD.Vec}, \lean{HilbertUMD.blockSum}, \lean{HilbertUMD.hilbertNorm}, \lean{HilbertUMD.l1Norm}, \lean{HilbertUMD.sumNorm}, \lean{HilbertUMD.sumNorm_eq_iInf}, \lean{HilbertUMD.summation}, \lean{HilbertUMD.signedDyadic}, \lean{HilbertUMD.graphNorm}, \lean{HilbertUMD.GraphSpace}, \lean{HilbertUMD.XSpace}, \lean{HilbertUMD.YSpace}, \lean{HilbertUMD.Paper.X}, \lean{HilbertUMD.Paper.Y}, \lean{HilbertUMD.finrank_graphSpace}}
+
+If $T=(t_{ij})$ has entries of absolute value at most one, then $\norm{Tx}_{\ell^\infty}\le\norm x_{\ell^1}$; since $\norm x_{E_n}\le\norm x_{\ell^1}$ too, we have
+\begin{equation}\label{eq:l1}
+\norm x_{X_n}\le\norm x_{\ell^1},\qquad\norm x_{Y_n}\le\norm x_{\ell^1}.
+\end{equation}
+The spaces $X_n$ and $Y_n$ over $\R$ are embedded isometrically into those over $\C$ by the inclusion $\R^N\subseteq\C^N$. Indeed, the norm of $H_n$ and the $\ell^1$-norm do not increase if we pass to the real parts of the coordinates; therefore the infimum in the definition of $\norm x_{E_n}$ for a real vector $x$ may be taken over real $u$. Consequently each constant for the real space is at most the constant for the complex space. We do not know whether equality holds.
+\leannote{\lean{complexVec}, \lean{complexify}, \lean{norm_complexify}, \lean{summation_complexVec}, \lean{signedDyadic_complexVec}, \lean{HilbertEstimate.real_of_complex}, \lean{DyadicBound.real_of_complex}}
+
+\section{Dyadic martingales and general filtrations}\label{sec:filtration}
+
+Let $\Omega_n=\{0,1\}^n$ with the uniform probability, let $\E_k$ be the conditional expectation given the first $k$ coordinates, and for $f\colon\Omega_n\to E$ and scalars $\eps_1,\dots,\eps_n$ let $U_\eps f=\sum_{k=1}^n\eps_k(\E_kf-\E_{k-1}f)$. Let $\bdy_{p,E}$ be the least $C$ such that
+\begin{equation}\label{eq:dyadic}
+\E\norm{U_\eps f}^p\le C^p\,\E\norm{f-\E f}^p
+\end{equation}
+for all $n\ge0$, all $f\colon\Omega_n\to E$ and all $\eps_k\in\K$ with $\abs{\eps_k}=1$.
+\leannote{\lean{Dyadic.Cube}, \lean{Dyadic.avg}, \lean{Dyadic.condAvg}, \lean{Dyadic.trans}, \lean{DyadicBound}}
+
+\begin{theorem}\label{thm:dyadic}
+Let $E$ be a Banach space over $\K$ and $1\le p<\infty$. Then $\beta_{p,E}=\bdy_{p,E}$.
+\end{theorem}
+\leannote{\lean{DyadicBound.umdBound}, \lean{dyadicBound_of_umdBound}, \lean{umdBound_iff_dyadicBound}, \lean{beta_eq_dyadic}}
+
+Since every dyadic cube $\Omega_n$ with its coordinate filtration is a $\sigma$-finite filtration, $\bdy_{p,E}\le\beta_{p,E}$. For the converse let $C\ge0$ be a constant for which \eqref{eq:dyadic} holds, and let $V(x,y)=\norm y^p-C^p\norm x^p$ for $x,y\in E$.
+
+\begin{lemma}\label{lem:bellman}
+There is a continuous function $G\colon E\times E\to\R$ such that
+\begin{enumerate}[label=(\roman*)]
+\item $V\le G$, $G(0,0)\le0$, and $\abs{G(z)}\le C^p\norm z^p$ for all $z$, with the maximum norm on $E\times E$;
+\item for all $z\in E\times E$ and all $\eps\in\K$ with $\abs\eps=1$ the function $d\mapsto G(z+(d,\eps d))$ is concave on $E$.
+\end{enumerate}
+\end{lemma}
+\leannote{\lean{gain}, \lean{gainSet}, \lean{bellman}, \lean{gain_le_bellman}, \lean{bellman_le}, \lean{bellman_zero}, \lean{abs_bellman_le}, \lean{bellman_midpoint}, \lean{continuous_bellman}, \lean{concaveOn_bellman}}
+\begin{proof}
+Let $G(x,y)$ be the supremum of $\E V(f,y+U_\eps f)$ over all $n$, all $f\colon\Omega_n\to E$ with $\E f=x$ and all admissible $\eps$. The case $n=0$ gives $V\le G$, and \eqref{eq:dyadic} gives $G(0,0)\le0$. Let $f$ and $f'$ be admissible for $z+(d,\eps d)$ and $z-(d,\eps d)$. We may insert zero steps in both martingales, so that their coefficients are the same. The martingale which starts at $z$, moves by $\pm(d,\eps d)$ in the first step and then continues with $f$ or $f'$ shows that
+\begin{equation}\label{eq:mid}
+\tfrac12\bigl(G(z+(d,\eps d))+G(z-(d,\eps d))\bigr)\le G(z).
+\end{equation}
+For an upper bound of $G(x,y)$ we write $(x,y)=(a+b,a-b)$ with $a=\frac12(x+y)$ and $b=\frac12(x-y)$. We start at the origin, move by $\pm(a,a)$, and then by $\pm(b,-b)$. Since $V(-z)=V(z)$, a martingale started at $(x,y)$ can be continued also from $(-x,-y)$, and we obtain by $G(0,0)\le0$
+\[
+\tfrac12\bigl(G(x,y)+V(y,x)\bigr)\le0,\qquad\text{that is,}\qquad G(x,y)\le C^p\norm y^p-\norm x^p .
+\]
+Together with $V\le G$ this proves (i). In particular $G$ is locally bounded. A locally bounded function on the line which satisfies the inequality \eqref{eq:mid} is continuous, with a modulus of continuity which depends only on the local bound, and concave. Every vector of $E\times E$ is a sum of a vector $(a,a)$ and a vector $(b,-b)$, so $G$ is continuous.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dyadic}]
+Let $(f_k)_{k=0}^m$ be an $L^p$-martingale with respect to a $\sigma$-finite filtration $(\mathcal F_k)$ on $(S,\mu)$ and let $\abs{\eps_k}=1$. Let $A\in\mathcal F_0$ have finite measure, and let $g_k=\sum_{j\le k}\eps_j(f_j-f_{j-1})$ and $Z_k=(f_k-f_0,g_k)$. Then $Z_0=0$ and $Z_k=Z_{k-1}+(d_k,\eps_kd_k)$ with $d_k=f_k-f_{k-1}$, whose integral vanishes over all sets of $\mathcal F_{k-1}$ which are contained in $A$. We claim that
+\begin{equation}\label{eq:step}
+\int_AG(Z_k)\ud\mu\le\int_AG(Z_{k-1})\ud\mu .
+\end{equation}
+If $Z_{k-1}$ is replaced by an $\mathcal F_{k-1}$-measurable function with finitely many values, this is Jensen's inequality for the concave functions $d\mapsto G(z+(d,\eps_kd))$ on each of the sets where this function is constant. The general case follows by approximation and dominated convergence, with a majorant given by Lemma~\ref{lem:bellman}(i). From \eqref{eq:step} we get
+\[
+\int_A\bigl(\norm{g_m}^p-C^p\norm{f_m-f_0}^p\bigr)\ud\mu\le\int_AG(Z_m)\ud\mu\le\mu(A)G(0,0)\le0 .
+\]
+Since $\mu$ is $\sigma$-finite on $\mathcal F_0$, the set $S$ is the union of an increasing sequence of such sets $A$.
+\end{proof}
+\leannote{\lean{setIntegral_concave_le}, \lean{integral_step_le}, \lean{setIntegral_transform_le}, \lean{cubeFiltration}}
+
+By Theorem~\ref{thm:dyadic} the value of $\beta_{p,E}$ does not depend on the class of sample spaces, provided that this class contains the spaces $\Omega_n$. In the formalisation this means that it does not depend on the universe in which the sample spaces are taken. For $p=2$, universe independence is already proved in \cite{LN26Lean} (\nolinkurl{umdConstant_two_universe_eq}).
+
+\begin{proposition}\label{prop:betaupper}
+Let $1<p<\infty$. There is a constant $c_p$, with $c_2=1$, such that $\beta_{p,X_n}\le39\,c_p\sqrt{n+1}$ and $\beta_{p,Y_n}\le c_p(n+1)$ for all $n\ge0$ and both scalar fields.
+\end{proposition}
+\leannote{\lean{Dyadic.cExt}, \lean{cExt_two}, \lean{transL2_X}, \lean{transL2_graph}, \lean{dyadicBound_of_transL2}, \lean{dyadicBound_X_complex}, \lean{dyadicBound_Y_complex}, \lean{dyadic_estimates}, \lean{beta_le}}
+\begin{proof}
+By Section~\ref{sec:spaces} and Theorem~\ref{thm:dyadic} it is enough to consider dyadic martingales and $\K=\C$. For $X_n$ and $p=2$ the estimate is \cite[Theorem~1.3]{Ser26a}; its formal proof is included in the present development. For $Y_n$ and $p=2$ we use $(n+1)^{-1/2}\norm x_{H_n}\le\norm x_{Y_n}\le(n+1)^{1/2}\norm x_{H_n}$ and the orthogonality of martingale differences in the Hilbert space $H_n$. The passage to $p\ne2$ is the extrapolation theorem for dyadic transforms \cite[Theorem~1.5(i)]{Ser26a}, whose constant depends on $p$ only.
+\end{proof}
+
+\begin{remark}\label{rem:cp}
+The proof gives the constants
+\[
+c_p=\frac{\sqrt5\,p}{p-1}\quad(1<p<2),\qquad c_2=1,\qquad c_p=8p\sqrt{\frac p{p-2}}\quad(p>2).
+\]
+They are not continuous at $p=2$: we have $c_p\to2\sqrt5$ as $p\uparrow2$ and $c_p\to\infty$ as $p\downarrow2$. The constants $C$ which the formal proof gives in Theorem~\ref{thm:all} therefore tend to infinity as $p\downarrow2$, too. This is an effect of the method and not a property of $\beta_{p,E}$. Indeed, let $E$ be a complex Banach space. By Lemma~\ref{lem:full}, applied with $\eps_0=1$ and $\eps_0=-1$, and the triangle inequality, $\bdy_{p,E}$ is the supremum of the norms of the linear operators $U_\eps$ on $L^p(\Omega_n;E)$. By the vector-valued Riesz--Thorin theorem \cite[Theorem~2.2.6]{HNVW1},
+\[
+\bdy_{p,E}\le(\bdy_{2,E})^{1-\theta}(\bdy_{4,E})^{\theta},\qquad 2<p<4,\quad\theta=\tfrac{2(p-2)}p .
+\]
+Hence for $2<p<4$ the constant $c_p$ in Proposition~\ref{prop:betaupper} may be replaced by $c_4^{2(p-2)/p}$, which tends to $1$ as $p\downarrow2$; for $\frac43<p<2$ one argues in the same way with the exponents $2$ and $\frac43$. For general $1<p,q<\infty$, the bound $\beta_{p,E}\le 226\,pp'\,\beta_{q,E}$ of \cite[Theorem~4.2.7]{HNVW1}, whose factor remains bounded near $p=2$, is formalised in Tau~Ceti~\cite{TauCeti} (\nolinkurl{beta_le_mul_conjExponent}). This remark is not formalised.
+\end{remark}
+
+\section{Lower bounds for the unconditionality constants}\label{sec:walk}
+
+Let $(e_\omega)$ be the unit vectors of $\K^N$, indexed by $\omega\in\Omega_n$ in the lexicographic order, and let $f(\omega)=e_\omega$. By \eqref{eq:l1}, $\norm{f}\le1$ in $X_n$ and in $Y_n$.
+
+\begin{lemma}\label{lem:full}
+If \eqref{eq:dyadic} holds with $C$, then $\E\norm{\eps_0\E f+U_\eps f}^p\le C^p\,\E\norm f^p$ for all $f\colon\Omega_n\to E$ and all $\eps_0,\dots,\eps_n\in\K$ of modulus one. If $E\ne\{0\}$, then $C\ge1$.
+\end{lemma}
+\leannote{\lean{DyadicBound.full}, \lean{DyadicBound.one_le}}
+\begin{proof}
+Apply \eqref{eq:dyadic} on $\Omega_{n+1}$ to the function which is equal to $f$ on one half and to $-f$ on the other half. The second claim is the case $n=0$.
+\end{proof}
+
+\begin{proposition}\label{prop:betalower}
+For all $n\ge0$ and both scalar fields we have $\beta_{p,Y_n}\ge\frac{2n}3$ and $\beta_{p,X_n}\ge\frac{\sqrt n}{1944}$ for $1\le p<\infty$, and $\beta_{2,X_n}\ge\frac{\sqrt n}6$.
+\end{proposition}
+\leannote{\lean{lower_Y}, \lean{lower_X}, \lean{lower_X_two}, \lean{lower_of_test}, \lean{moment_le}, \lean{le_beta}}
+\begin{proof}
+It is enough to consider $\K=\R$. We take $\eps_k=(-1)^{n-k}$ for $0\le k\le n$ and $f(\omega)=e_\omega$. For $Y_n$ the coordinate $\omega$ of $D_n(\eps_0\E f+U_\eps f)(\omega)$ is equal to $\frac{2n}3+\frac59+\frac49(-\frac12)^n\ge\frac{2n}3$ for every $\omega$, by induction on $n$. For $X_n$ let $r(\omega)$ be the coordinate $\omega$ of $\Sigma(\eps_0\E f+U_\eps f)(\omega)$. By induction on $n$,
+\begin{equation}\label{eq:walk}
+-\eps_0r=w-\bigl(\tfrac23u+\tfrac16\bigr),
+\end{equation}
+where $u(\omega)\in(0,1]$ is $2^{-n}$ times the number of leaves which do not exceed $\omega$, and $w$ is defined by $w=-\frac16$ for $n=0$ and by $w(b,\omega')=-w(\omega')\mp\frac13$ for $\omega=(b,\omega')$, with the sign $-$ if $b=1$ and $+$ if $b=0$. Up to signs, $w$ is a random walk with $n$ steps of length $\frac13$, and
+\[
+\E w^2=\frac n9+\frac1{36},\qquad\E w^4\le(n+1)^2 .
+\]
+For $n\ge25$ it follows that $\E r^2\ge\frac n{36}$ and $\E r^4\le10n^2$. By Lemma~\ref{lem:full}, $\E\abs r^p\le C^p$ if \eqref{eq:dyadic} holds with $C$. This proves the claim for $p=2$. For all $\lambda>0$ we have $t^2\le\lambda t+\lambda^{-2}t^4$ for $t\ge0$. With $\lambda=27\sqrt n$ we get $\frac n{36}\le27\sqrt n\,\E\abs r+\frac n{72}$, hence $\E\abs r\ge\sqrt n/1944$, and $\E\abs r\le(\E\abs r^p)^{1/p}\le C$. For $n<25$ we use $C\ge1$.
+\end{proof}
+\leannote{\lean{Dyadic.position}, \lean{Dyadic.walk}, \lean{Dyadic.avg_walk_sq}, \lean{Dyadic.avg_walk_four_le}, \lean{Dyadic.rowValue}, \lean{Dyadic.abs_rowValue_le}, \lean{Dyadic.rowValue_sq_ge}, \lean{Dyadic.rowValue_four_le}, \lean{rowValue_abs_ge}, \lean{Dyadic.yNorm_transFull_ge}, \lean{Dyadic.xNorm_leafVec_le}}
+
+\section{The Hilbert transform constants at the exponent two}\label{sec:energy}
+
+\begin{proposition}\label{prop:hbartwo}
+For all $n\ge0$ and both scalar fields we have $\frac n7\le\hbar_{2,X_n}\le n+1$ and $\hbar_{2,Y_n}\le5\sqrt{n+1}$.
+\end{proposition}
+\leannote{\lean{Line.le_hilbertConstant_spaceX}, \lean{Line.hilbertConstant_spaceX_le}, \lean{Line.hilbertConstant_spaceY_le}, \lean{hbar_X_ge}, \lean{hbar_X_le}, \lean{hbar_Y_le}}
+\begin{proof}
+These are \cite[Theorems~1.1 and 1.2]{Ser26b}. The complete formal proof is contained in the present development. The main tool is the identity
+\begin{equation}\label{eq:three}
+\int_\R a\,Hb\,Hc+\int_\R b\,Ha\,Hc+\int_\R c\,Ha\,Hb=\int_\R abc
+\end{equation}
+for real step functions with compact support (the integrated form of the polarised Cotlar identity used in \cite[Lemma~3.1]{LvN} and \cite{Ser26b}), which holds because the integral of the product of the holomorphic extensions of $a+iHa$, $b+iHb$, $c+iHc$ to the upper half-plane vanishes.
+\end{proof}
+
+\begin{proposition}\label{prop:hbarY}
+For all $n\ge0$ and both scalar fields we have $\hbar_{2,Y_n}\ge\frac{\sqrt n}6$.
+\end{proposition}
+\leannote{\lean{Line.le_hilbertConstant_spaceY}, \lean{hbar_Y_ge}}
+
+Let $I$ be an interval of length $\abs I$ which is divided into $2^n$ adjacent intervals of equal length with indicator functions $f_1,\dots,f_{2^n}$, and let $f=(f_i)$. For a bounded measurable function $b$ let
+\[
+\mathcal E_n(I,b)=\int_\R\sum_if_i\,\bigl((D_nHf)_i\bigr)^2+\int_\R b\sum_iHf_i\,(D_nHf)_i .
+\]
+
+\begin{lemma}\label{lem:energy}
+Let $I'$ and $I''$ be the halves of $I$ and let $s=(-1)^{n+1}$. Then
+\[
+\mathcal E_{n+1}(I,b)=\mathcal E_n(I',b-s\1_{I''})+\mathcal E_n(I'',b-s\1_{I'})+2\int_\R(1-\1_I+sb)\,H\1_{I'}\,H\1_{I''} .
+\]
+\end{lemma}
+\leannote{\lean{Line.innerDensity}, \lean{Line.signForm}, \lean{Line.mixedForm}, \lean{Line.energy}, \lean{Line.integral_mixed}, \lean{Line.energy_succ}}
+\begin{proof}
+Let $f'$ and $f''$ be the two halves of the family. By \eqref{eq:Dn}, $(D_{n+1}Hf)_i=(D_nHf')_i+sH\1_{I''}$ if $i$ belongs to the first half. We expand the square. The mixed term is $2s\int\sum_if'_i(D_nHf')_i\,H\1_{I''}$. By \eqref{eq:three}, by the symmetry of $D_n$, and since $f'_i\1_{I''}=0$, it is equal to $-s\int\1_{I''}\sum_iHf'_i(D_nHf')_i$. The remaining term is $\int\1_{I'}(H\1_{I''})^2$. The second half is treated in the same way. By \eqref{eq:three} with $a=b=\1_{I'}$ and $c=\1_{I''}$, and with exchanged roles,
+\[
+\int\1_{I'}(H\1_{I''})^2+\int\1_{I''}(H\1_{I'})^2=-2\int(\1_{I'}+\1_{I''})H\1_{I'}H\1_{I''}.
+\]
+Finally $\int H\1_{I'}H\1_{I''}=\int\1_{I'}\1_{I''}=0$, so that $2\int H\1_{I'}H\1_{I''}$ may be added. The terms with $b$ are obtained from \eqref{eq:Dn} directly.
+\end{proof}
+
+\begin{lemma}\label{lem:gain}
+Let $\gamma=\frac{16}{35\pi^2}$. Suppose that $\abs b\le1$, $b=0$ on $I$, and that $b=(-1)^n$ on one of the two intervals of length $\abs I$ which are adjacent to $I$. Then $\mathcal E_n(I,b)\ge(\gamma n-\frac13)\abs I$.
+\end{lemma}
+\leannote{\lean{Line.gainConst}, \lean{Line.halves_nonneg}, \lean{Line.halves_ge}, \lean{Line.energy_zero_ge}, \lean{Line.energy_ge}}
+\begin{proof}
+We use induction on $n$. For $n=0$, \eqref{eq:three} gives $\int\1_I(H\1_I)^2=\frac13\abs I$, and $\int(H\1_I)^2=\abs I$, so that $\mathcal E_0(I,b)\ge\frac13\abs I-\frac23\abs I$. Let the claim be true for $n$ and let $b=(-1)^{n+1}=s$ on an interval of length $\abs I$ adjacent to $I$. The function $b-s\1_{I''}$ vanishes on $I'$ and has the value $-s=(-1)^n$ on the adjacent interval $I''$; similarly for the other half. Hence the first two terms in Lemma~\ref{lem:energy} are together at least $(\gamma n-\frac13)\abs I$. In the last term the integrand vanishes on $I$. Outside $I$ the functions $H\1_{I'}$ and $H\1_{I''}$ have the same sign, since $H\1_{[c,d)}(x)=\frac1\pi\log\frac{\abs{x-c}}{\abs{x-d}}$, and $1+sb\ge0$. On the adjacent interval where $sb=1$, the inequality $\log(1+t)\ge\frac{2t}{t+2}$ gives $H\1_{I'}H\1_{I''}\ge\frac1{\pi^2}\cdot\frac25\cdot\frac27=\frac\gamma4$. Therefore the last term is at least $\gamma\abs I$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:hbarY}]
+Since $\hbar_{2,Y_n}\ge1$ (the Hilbert transform is an isometry on $L^2(\R)$, and $\R$ embeds isometrically into $Y_n$), we may assume that $n\ge37$. Let $I=[0,1)$ and $f=(f_i)$ as above. By \eqref{eq:l1}, $\norm{f}_{L^2(Y_n)}\le1$. By Lemma~\ref{lem:energy} with $b=0$, whose last term is not negative, and Lemma~\ref{lem:gain} for the two halves,
+\[
+\norm{Hf}^2_{L^2(Y_n)}\ge\int\norm{D_nHf}_{\ell^\infty}^2\ge\mathcal E_n(I,0)\ge\gamma(n-1)-\frac13\ge\frac n{36} .
+\]
+The estimate for $C^1$ functions extends to $f$ by density.
+\end{proof}
+\leannote{\lean{Line.energy_free_ge}, \lean{Line.innerDensity_le}, \lean{Line.integral_testH_ge}}
+
+Theorem~\ref{thm:explicit}, and hence Theorem~\ref{thm:two}, follow from Propositions~\ref{prop:betaupper}, \ref{prop:betalower}, \ref{prop:hbartwo} and~\ref{prop:hbarY}.
+
+\section{Extrapolation}\label{sec:extrapolation}
+
+Let $E$ be a real Banach space and $f\in C^1_{\mathrm c}(\R;E)$. Then $Hf(x)=\frac1\pi\int_0^\infty t^{-1}(f(x-t)-f(x+t))\ud t$, and $Hf$ is continuous. For an interval $Q$ and a continuous function $h$ let $h_Q$ be the mean value of $h$ on $Q$. For $1<r<\infty$ let
+\[
+N_rf(x)=\sup_{Q\ni x}\Bigl(\frac1{\abs Q}\int_Q\norm f^r\Bigr)^{1/r}.
+\]
+\leannote{\lean{HilbertEstimate}, \lean{hilbertBound_iff}, \lean{Extrapolation.continuous_hilbert}, \lean{Extrapolation.mean}, \lean{Extrapolation.uncMax}, \lean{Extrapolation.uncMax_weak}, \lean{Extrapolation.uncMax_strong}}
+
+\begin{lemma}\label{lem:oscillation}
+If $\norm{Hg}_{L^r}\le A\norm g_{L^r}$ for all $g\in C^1_{\mathrm c}(\R;E)$, then for every bounded interval $Q$ and all $x\in Q$
+\[
+\frac1{\abs Q}\int_Q\norm{Hf-(Hf)_Q}\le(8A+6)\,N_rf(x).
+\]
+\end{lemma}
+\leannote{\lean{Extrapolation.tail_le}, \lean{Extrapolation.hilbert_eq_of_far}, \lean{Extrapolation.integral_norm_le_max}, \lean{Extrapolation.oscillation_le}}
+\begin{proof}
+Let $L=\abs Q$, let $x_0$ be the centre of $Q$ and $N=N_rf(x)$. Let $\chi$ be a smooth function with values in $[0,1]$ which is equal to $1$ on $B(x_0,L)$ and vanishes outside $B(x_0,2L)$. By Hölder's inequality $\frac1L\int_Q\norm{H(\chi f)}\le\frac1LL^{1-1/r}A(4L)^{1/r}N\le4AN$. Let $g=(1-\chi)f$. For $y\in Q$ we have $\abs{y-x_0}\le\frac L2$, and for $\abs{z-x_0}\ge L$
+\[
+\Bigl\lvert\frac1{y-z}-\frac1{x_0-z}\Bigr\rvert\le\frac L{\abs{z-x_0}^2} .
+\]
+We divide the domain $\abs{z-x_0}\ge L$ into the annuli $2^kL\le\abs{z-x_0}<2^{k+1}L$ and obtain
+\[
+\norm{Hg(y)-Hg(x_0)}\le\frac1\pi\sum_{k\ge0}\frac L{4^kL^2}\cdot2^{k+2}LN=\frac{8N}\pi\le3N .
+\]
+Thus the mean of $\norm{Hf-Hg(x_0)}$ over $Q$ is at most $(4A+3)N$, and the mean oscillation is at most twice this number.
+\end{proof}
+
+\begin{lemma}\label{lem:sharp}
+Let $1<q<\infty$, let $h\colon\R\to E$ be continuous, let $Q$ be a bounded interval and let $s\colon\R\to[0,\infty]$ be a measurable function such that the mean oscillation of $h$ over every interval $Q'$ is at most $s(x)$ for all $x\in Q'$. If $\int_\R s^q\le B$, then
+\[
+\int_Q\norm h^q\le2^{q-1}\bigl((8q)^qB+\abs Q\,\norm{h_Q}^q\bigr).
+\]
+\end{lemma}
+\leannote{\lean{Dyadic.weighted_oscillation}, \lean{Dyadic.avg_rpow_of_oscillation}, \lean{Extrapolation.cellAvg}, \lean{Extrapolation.osc_cellAvg}, \lean{Extrapolation.integral_rpow_le_of_oscillation}}
+\begin{proof}
+We divide $Q$ into $2^n$ intervals of equal length and replace $h$ by its mean values on them. This gives a function on $\Omega_n$, to which we apply the estimate
+\[
+(\E\norm y^q)^{1/q}\le8q\,(\E s^q)^{1/q}\qquad\text{if }\E y=0\text{ and }\E_k\norm{y-\E_ky}\le s\quad(0\le k\le n),
+\]
+from \cite[Section~7]{Ser26a}, which is proved by means of Doob's maximal inequality. Here $y$ is the function minus its mean. As $n\to\infty$ the claim follows by the uniform continuity of $h$ on $Q$.
+\end{proof}
+
+\begin{proposition}\label{prop:above}
+Let $1<r<q<\infty$. There is a constant $c_{r,q}$ such that $\hbar_{q,E}\le c_{r,q}(\hbar_{r,E}+1)$ for all real Banach spaces $E$.
+\end{proposition}
+\leannote{\lean{Extrapolation.aboveConst}, \lean{HilbertEstimate.above}}
+\begin{proof}
+We may assume that $A=\hbar_{r,E}<\infty$. By Lemma~\ref{lem:oscillation} the hypothesis of Lemma~\ref{lem:sharp} is satisfied with $h=Hf$ and $s=(8A+6)N_rf$. Since $q/r>1$, the maximal theorem gives $\int(N_rf)^q\le C_{r,q}\int\norm f^q$. For $Q=[-\rho,\rho]$ Hölder's inequality gives $\abs Q\,\norm{h_Q}^q\le(2\rho)^{1-q/r}\norm h_{L^r}^q$, which tends to $0$ as $\rho\to\infty$.
+\end{proof}
+
+\begin{proposition}\label{prop:duality}
+Let $E$ be a finite-dimensional real normed space with dual space $E^*$, let $1<r<\infty$ and $\frac1r+\frac1s=1$. Then $\hbar_{s,E^*}\le\hbar_{r,E}$.
+\end{proposition}
+\leannote{\lean{Extrapolation.integral_skew_real}, \lean{Extrapolation.integral_skew}, \lean{Extrapolation.exists_smooth_norming}, \lean{Extrapolation.lintegral_rpow_le_of_pairing}, \lean{HilbertEstimate.dual}}
+\begin{proof}
+For $f\in C^1_{\mathrm c}(\R;E)$ and $g\in C^1_{\mathrm c}(\R;E^*)$ we have
+\[
+\int_\R\langle f,Hg\rangle=-\int_\R\langle Hf,g\rangle ;
+\]
+in coordinates with respect to a basis of $E$ this is the skew-symmetry of the Hilbert transform on $L^2(\R)$. By Hölder's inequality the absolute value of the integral is at most $M\norm f_{L^r}$ with $M=\hbar_{r,E}\norm g_{L^s}$. It remains to show that a continuous function $u\colon\R\to E^*$ with $\int\langle f,u\rangle\le M\norm f_{L^r}$ for all $f$ satisfies $\norm u_{L^s}\le M$. Let $\delta>0$. For every $x$ the set of all $v\in E$ with $\norm v\le\norm{u(x)}^{s-1}$ and $\langle v,u(x)\rangle\ge\norm{u(x)}^s-\delta$ is convex, and every $x$ has a neighbourhood such that these sets, for all points of the neighbourhood, have a common element. A partition of unity gives a $C^1$ function $v$ with values in these sets. Let $\chi$ be a smooth function with compact support and values in $[0,1]$, and $I=\int\chi\norm u^s$. With $f=\chi v$ we get $I-\delta\int\chi\le MI^{1/r}$. As $\delta\to0$ it follows that $I^{1/s}\le M$, and $\chi$ is arbitrary. Finite-dimensionality is used only to reduce the skew-symmetry identity to coordinates; the statement holds for arbitrary Banach spaces $E$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:extrapolation}]
+For $q>p$ the claim is Proposition~\ref{prop:above}, and for $q=p$ it is trivial. Let $q<p$ and let $p'$, $q'$ be the conjugate exponents, so that $p'<q'$. By Proposition~\ref{prop:duality} and Proposition~\ref{prop:above},
+\[
+\hbar_{q,E^{**}}\le\hbar_{q',E^*}\le c_{p',q'}(\hbar_{p',E^*}+1)\le c_{p',q'}(\hbar_{p,E}+1),
+\]
+and $E$ is isometrically contained in $E^{**}$.
+\end{proof}
+
+\begin{lemma}\label{lem:nontrivial}
+For $0<p<\infty$ there is a constant $a_p>0$ such that $\hbar_{p,E}\ge a_p$ for all Banach spaces $E\ne\{0\}$.
+\end{lemma}
+\leannote{\lean{exists_hilbert_lower}}
+\begin{proof}
+The space $E$ contains $\R$ isometrically. Let $f\in C^1_{\mathrm c}(\R)$, $f\ne0$. The function $Hf$ is continuous and $\norm{Hf}_{L^2}=\norm f_{L^2}>0$. We can take $a_p=\min\{\norm{Hf}_{L^p},1\}/\norm f_{L^p}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all}]
+The estimates for $\beta$ are Propositions~\ref{prop:betaupper} and~\ref{prop:betalower}. The upper estimates for $\hbar$ follow from those for $p=2$ and Theorem~\ref{thm:extrapolation}. For the lower estimates let $E\in\{X_n,Y_n\}$. By Theorem~\ref{thm:extrapolation}, applied in the other direction, and Lemma~\ref{lem:nontrivial},
+\[
+\hbar_{2,E}\le c_{p,2}(\hbar_{p,E}+1)\le c_{p,2}\bigl(1+a_p^{-1}\bigr)\hbar_{p,E}. \qedhere
+\]
+\end{proof}
+\leannote{\lean{exists_transfer_two}, \lean{finiteDimensional_real}, \lean{exists_hbar_bounds}}
+
+\section{The formalisation}\label{sec:formal}
+
+\subsection*{Definitions}
+The module \texttt{Statement} reproduces the definitions of the file \texttt{Challenge.lean} of \cite{LN26Lean}, which is distributed under the Apache License~2.0. This file was added after the tagged release \texttt{v1}; we refer to the revision given in the bibliography, which has the version number 1.0.0 and uses Lean~4.35.0.
+
+For the present development, which uses Lean~4.36.0 and Mathlib~v4.36.0, the definitions have been adapted: auxiliary lemmas which are not needed have been omitted, and the proofs contained in the construction of the norms are new; the definitions are otherwise unchanged. No proof has been taken from \cite{LN26Lean} (in \texttt{Challenge.lean}, Theorem~\ref{thm:two} is stated without proof).
+
+In these definitions the principal value is a relation: the estimate for $f$ includes the assertion that the limit exists at every point, and a value is never assigned by convention. The constants are infima, in $[0,\infty]$, over the admissible real constants; the infimum over the empty set is $\infty$. The measure space and the filtration in the definition of $\beta$ are arbitrary, the measure being $\sigma$-finite on each $\sigma$-algebra of the filtration, and the martingale property is the equality of the integrals over all sets of finite measure.
+
+The modules in the folders \texttt{Line} and \texttt{Dyadic} work with other models of the same spaces, on $\K^{\{0,\dots,2^n-1\}}$ and on $\K^{\Omega_n}$. The module \texttt{Models} contains the isometries.
+\leannote{\lean{leafFin}, \lean{leafCube}, \lean{finToLeaf}, \lean{leafToFin}, \lean{norm_finToLeaf}, \lean{norm_leafToFin}, \lean{leafToCube}, \lean{cubeToLeaf}, \lean{norm_cubeToLeaf_X}, \lean{norm_cubeToLeaf_Y}, \lean{hilbertEstimate_iff}}
+
+\subsection*{Origin of the code}
+The modules \texttt{Line.Cubic} to \texttt{Line.LowerBounds} are taken from \cite{Ser26b}, and the modules \texttt{Dyadic.Cube} to \texttt{Dyadic.Separation} from \cite{Ser26a}, the module \texttt{Dyadic.Extrapolation} in a more general form. The maximal theorem in \texttt{Extrapolation.Maximal} is taken from two further repositories \cite{Ser26c,Ser26d} of the author. All other modules, apart from \texttt{Statement}, are new.
+
+\subsection*{Auxiliary declarations}
+Besides the declarations named after the statements, the modules contain the following ones.
+%begin inventory
+\begin{description}[leftmargin=1em,font=\normalfont\ttfamily]
+\item[Line.Cubic] {\footnotesize\raggedright \lean{Line.TransformModel}, \lean{Line.TransformModel.I}, \lean{Line.TransformModel.I_mono}, \lean{Line.TransformModel.I_nonneg}, \lean{Line.TransformModel.I_add}, \lean{Line.TransformModel.I_smul}, \lean{Line.TransformModel.Λ_mono}, \lean{Line.TransformModel.cube}, \lean{Line.TransformModel.weighted}, \lean{Line.TransformModel.block_step}, \lean{Line.dyadicSign}, \lean{Line.offSign}, \lean{Line.dyadicSign_ll}, \lean{Line.dyadicSign_rr}, \lean{Line.dyadicSign_lr}, \lean{Line.dyadicSign_rl}, \lean{Line.dyadicSign_comm}, \lean{Line.dyadicSign_self}, \lean{Line.abs_dyadicSign}, \lean{Line.offSign_comm}, \lean{Line.cubic_tree}, \lean{Line.cubic_estimate}.\par}
+\item[Line.Interpolation] {\footnotesize\raggedright \lean{Line.matApply}, \lean{Line.CubicBound}, \lean{Line.CubicBound.signed}, \lean{Line.cubic_scalar}, \lean{Line.CubicBound.phase}, \lean{Line.TransformModel.Bc}, \lean{Line.TransformModel.B_eq}, \lean{Line.TransformModel.Bc_re}, \lean{Line.TransformModel.Bc_ofReal}, \lean{Line.TransformModel.Bc_skew}, \lean{Line.TransformModel.Bc_smul_left}, \lean{Line.TransformModel.form}, \lean{Line.TransformModel.form_re}, \lean{Line.CubicBound.form_le}, \lean{Line.CubicBound.boundary}, \lean{Line.TransformModel.form_skew}, \lean{Line.CubicBound.bilinear_one}, \lean{Line.CubicBound.bilinear}, \lean{Line.offSign_bilinear}.\par}
+\item[Line.HalfPlane] {\footnotesize\raggedright \lean{Line.integral_line_eq_zero}, \lean{Line.integrable_mul_three}, \lean{Line.IsBoundaryValue}, \lean{Line.IsBoundaryValue.decay'}, \lean{Line.IsBoundaryValue.zero}, \lean{Line.IsBoundaryValue.add}, \lean{Line.IsBoundaryValue.smul}, \lean{Line.IsBoundaryValue.sum}, \lean{Line.IsBoundaryValue.continuous_line}, \lean{Line.IsBoundaryValue.norm_le}, \lean{Line.IsBoundaryValue.integral_mul}, \lean{Line.IsBoundaryValue.integral_mul_mul}.\par}
+\item[Line.Interval] {\footnotesize\raggedright \lean{Line.intervalH}, \lean{Line.intervalF}, \lean{Line.memLp_three_of_integrable}, \lean{Line.memLp_weight}, \lean{Line.abs_log_cube_le}, \lean{Line.memLp_log}, \lean{Line.log_ofReal_eq}, \lean{Line.tendsto_log_line}, \lean{Line.abs_log_norm_le}, \lean{Line.intervalF_decay}, \lean{Line.isBoundaryValue_interval}.\par}
+\item[Line.StepModel] {\footnotesize\raggedright \lean{Line.IsConjugate}, \lean{Line.IsBoundaryValue.aestronglyMeasurable}, \lean{Line.IsConjugate.aesm}, \lean{Line.IsConjugate.memLp}, \lean{Line.integral_parts}, \lean{Line.IsConjugate.integral_two}, \lean{Line.IsConjugate.integral_three}, \lean{Line.stepFun}, \lean{Line.stepH}, \lean{Line.stepFun_add}, \lean{Line.stepFun_smul}, \lean{Line.stepH_add}, \lean{Line.stepH_smul}, \lean{Line.isConjugate_step}, \lean{Line.isConjugate_interval}, \lean{Line.cell_cases}, \lean{Line.integrable_stepFun}, \lean{Line.integral_stepFun}, \lean{Line.stepModel}, \lean{Line.stepModel_B}.\par}
+\item[Line.PrincipalValue] {\footnotesize\raggedright \lean{Line.truncatedH}, \lean{Line.hilbertTransform}, \lean{Line.oddQuotient}, \lean{Line.Tame}, \lean{Line.exists_tame}, \lean{Line.Tame.quot_zero}, \lean{Line.Tame.quot_le}, \lean{Line.Tame.quot_measurable}, \lean{Line.Tame.quot_integrable}, \lean{Line.Tame.truncated_eq}, \lean{Line.Tame.tendsto}, \lean{Line.Tame.hilbert_eq}, \lean{Line.Tame.quot_measurable_pair}, \lean{Line.Tame.hilbert_measurable}, \lean{Line.Tame.hilbert_decay}, \lean{Line.Tame.memLp_self}, \lean{Line.Tame.hilbert_memLp}, \lean{Line.Tame.hilbert_clm}, \lean{Line.integral_indicator_quot}, \lean{Line.Tame.integral_interval}.\par}
+\item[Line.Operator] {\footnotesize\raggedright \lean{Line.L2}, \lean{Line.inner_eq_integral}, \lean{Line.IsConjugate.add}, \lean{Line.IsConjugate.smul}, \lean{Line.IsConjugate.zero}, \lean{Line.conjugatePairs}, \lean{Line.closure_isometry}, \lean{Line.closure_skew}, \lean{Line.Grid}, \lean{Line.gridL}, \lean{Line.gridR}, \lean{Line.grid_lt}, \lean{Line.mem_grid}, \lean{Line.grid_disjoint}, \lean{Line.stepLp}, \lean{Line.stepHLp}, \lean{Line.stepLp_ae}, \lean{Line.stepHLp_ae}, \lean{Line.step_mem}, \lean{Line.step_approx}, \lean{Line.step_dense}, \lean{Line.exists_transform}, \lean{Line.transform_unique}, \lean{Line.hilbertFun}, \lean{Line.hilbertFun_mem}, \lean{Line.hilbertFun_add}, \lean{Line.hilbertFun_smul}, \lean{Line.hilbertFun_norm}, \lean{Line.hilbertLin}, \lean{Line.hilbertL2}, \lean{Line.hilbertL2_mem}, \lean{Line.hilbertL2_step}, \lean{Line.Tame.hilbertL2_eq}, \lean{Line.normL1}, \lean{Line.continuous_normL1}, \lean{Line.normL1_step}, \lean{Line.offSign_grid}, \lean{Line.tendsto_of_norm_lt}, \lean{Line.offSign_L2}.\par}
+\item[Line.Spaces] {\footnotesize\raggedright \lean{Line.blockSum}, \lean{Line.blockMap}, \lean{Line.hNorm}, \lean{Line.l1Norm}, \lean{Line.eNorm}, \lean{Line.summation}, \lean{Line.dyadicMatrix}, \lean{Line.hNorm_sq}, \lean{Line.hNorm_nonneg}, \lean{Line.hNorm_add_le}, \lean{Line.hNorm_smul}, \lean{Line.l1Norm_nonneg}, \lean{Line.l1Norm_add_le}, \lean{Line.l1Norm_smul}, \lean{Line.sum_blockSum_le}, \lean{Line.hNorm_le_l1Norm}, \lean{Line.leftHalf}, \lean{Line.rightHalf}, \lean{Line.sum_halves}, \lean{Line.blockSum_zero}, \lean{Line.blockSum_left}, \lean{Line.blockSum_right}, \lean{Line.hNorm_succ_sq}, \lean{Line.sum_sq_le_hNorm}, \lean{Line.norm_coord_le_hNorm}, \lean{Line.add_sq_le_succ}, \lean{Line.recursion_bound}, \lean{Line.BoundedOnH}, \lean{Line.boundedOnH_of_sq}, \lean{Line.dyadicMatrix_bounded}, \lean{Line.summation_bounded}, \lean{Line.eNorm_bddBelow}, \lean{Line.eNorm_le}, \lean{Line.eNorm_le_hNorm}, \lean{Line.eNorm_le_l1Norm}, \lean{Line.one_le_sqrt_succ}, \lean{Line.hNorm_le_eNorm}, \lean{Line.eNorm_nonneg}, \lean{Line.eNorm_exists_lt}, \lean{Line.eNorm_add_le}, \lean{Line.eNorm_smul_le}, \lean{Line.eNorm_smul}, \lean{Line.graphNorm}, \lean{Line.GraphSpace}, \lean{Line.graphAddCommGroup}, \lean{Line.graphModule}, \lean{Line.graphHasNorm}, \lean{Line.graphSpace_core}, \lean{Line.graphNormedAddCommGroup}, \lean{Line.graphNormedSpace}, \lean{Line.graphNormedSpaceReal}, \lean{Line.graphFiniteDimensional}, \lean{Line.SpaceX}, \lean{Line.SpaceY}, \lean{Line.finrank_graphSpace}, \lean{Line.norm_graph}, \lean{Line.graph_le_hNorm}, \lean{Line.hNorm_le_graph}.\par}
+\item[Line.Transfer] {\footnotesize\raggedright \lean{Line.hilbertConstant}, \lean{Line.normL1_sq}, \lean{Line.normL1_nonneg}, \lean{Line.integrable_sum_abs_sq}, \lean{Line.sum_norm_sq_le}, \lean{Line.dyadic_L2}, \lean{Line.strong_of_bilinear}, \lean{Line.IsTransform}, \lean{Line.IsTransform.exists_right}, \lean{Line.IsTransform.zero}, \lean{Line.IsTransform.add}, \lean{Line.IsTransform.smul}, \lean{Line.IsTransform.sub}, \lean{Line.IsTransform.sum}, \lean{Line.IsTransform.norm_sq_eq}, \lean{Line.IsTransform.integral_re_sq}, \lean{Line.IsTransform.integral_im_sq}, \lean{Line.IsTransform.integral_norm_sq}, \lean{Line.IsTransformV}, \lean{Line.IsTransformV.sub}, \lean{Line.IsTransformV.block}, \lean{Line.IsTransformV.hNorm_integrable}, \lean{Line.IsTransformV.l1Norm_integrable}, \lean{Line.IsTransformV.integral_hNorm}, \lean{Line.IsTransformV.sum_abs_sq_add_le}, \lean{Line.IsTransformV.dyadicH}, \lean{Line.IsTransformV.dyadicH_estimate}, \lean{Line.IsTransformV.re_dyadicMatrix}, \lean{Line.IsTransformV.im_dyadicMatrix}, \lean{Line.IsTransformV.norm_dyadicMatrix_le}, \lean{Line.IsTransformV.normL1_parts_le}, \lean{Line.IsTransformV.dyadic_strong}, \lean{Line.coords}, \lean{Line.eLpNorm_two_eq}, \lean{Line.coordCLM}, \lean{Line.memLp_coord}, \lean{Line.memLp_of_coord}, \lean{Line.transform_trivial}, \lean{Line.transform_simple}, \lean{Line.transform_graph}, \lean{Line.Tame.isTransformV}, \lean{Line.hilbertConstant_le}, \lean{Line.hilbertConstant_le_succ}, \lean{Line.hilbertConstant_spaceY_le_succ}.\par}
+\item[Line.LowerBounds] {\footnotesize\raggedright \lean{Line.eLpNorm_le_of_integral}, \lean{Line.extend_L2}, \lean{Line.IsConjugate.isTransform}, \lean{Line.testFun}, \lean{Line.testH}, \lean{Line.test_isTransform}, \lean{Line.l1Norm_testFun_le}, \lean{Line.norm_summation_le}, \lean{Line.summation_testH}, \lean{Line.norm_testH_ge}, \lean{Line.one_le_of_bound}.\par}
+\item[Line.DyadicEnergy] {\footnotesize\raggedright \lean{Line.blkF}, \lean{Line.blkH}, \lean{Line.blk_isConjugate}, \lean{Line.blkF_add}, \lean{Line.blkH_add}, \lean{Line.sumF}, \lean{Line.sumH}, \lean{Line.rowF}, \lean{Line.rowH}, \lean{Line.IsConjugate.finset_sum}, \lean{Line.row_isConjugate}, \lean{Line.sum_isConjugate}, \lean{Line.sumH_eq}, \lean{Line.sumF_eq}, \lean{Line.rowH_left}, \lean{Line.rowH_right}, \lean{Line.signForm_succ}, \lean{Line.neg_one_pow_sq}, \lean{Line.innerDensity_succ}, \lean{Line.integrable_innerDensity}, \lean{Line.integrable_signForm}, \lean{Line.integrable_mixed}, \lean{Line.integrable_form_mul}, \lean{Line.sumF_eq_sum}, \lean{Line.sumF_mul_sumF}, \lean{Line.bdd_mul_integrable}, \lean{Line.log_sub_ge}, \lean{Line.measurable_sumF}, \lean{Line.norm_dyadicMatrix_le}.\par}
+\item[Dyadic.Cube] {\footnotesize\raggedright \lean{Dyadic.splice}, \lean{Dyadic.sqFun}, \lean{Dyadic.maxFun}, \lean{Dyadic.avg_zero_dim}, \lean{Dyadic.avg_succ}, \lean{Dyadic.condAvg_zero}, \lean{Dyadic.condAvg_succ}, \lean{Dyadic.condAvg_self}, \lean{Dyadic.avg_mono}, \lean{Dyadic.avg_nonneg}, \lean{Dyadic.avg_sub}, \lean{Dyadic.avg_const_mul}, \lean{Dyadic.avg_sum}, \lean{Dyadic.runSq}, \lean{Dyadic.runMax}, \lean{Dyadic.runSq_eq}, \lean{Dyadic.le_runMax}, \lean{Dyadic.condAvg_le_runMax}, \lean{Dyadic.runMax_le}, \lean{Dyadic.runSq_avg}, \lean{Dyadic.runMax_avg}.\par}
+\item[Dyadic.Davis] {\footnotesize\raggedright \lean{Dyadic.davisV}, \lean{Dyadic.sqrt_sq_add_le}, \lean{Dyadic.weight_step}, \lean{Dyadic.davisV_step}, \lean{Dyadic.avg_davisV_le}, \lean{Dyadic.weighted_davis}.\par}
+\item[Dyadic.Doob] {\footnotesize\raggedright \lean{Dyadic.doobU}, \lean{Dyadic.doobU_max_le}, \lean{Dyadic.avg_doobU_le}, \lean{Dyadic.doob_three}, \lean{Dyadic.avg_holder}, \lean{Dyadic.norm_le_sqFun}.\par}
+\item[Dyadic.Transform] {\footnotesize\raggedright \lean{Dyadic.avg_map}, \lean{Dyadic.condAvg_map}, \lean{Dyadic.avg_add}, \lean{Dyadic.avg_vsub}, \lean{Dyadic.avg_vsum}, \lean{Dyadic.avg_const}, \lean{Dyadic.avg_const_add}, \lean{Dyadic.condAvg_const_add}, \lean{Dyadic.avg_eq_zero_dim}, \lean{Dyadic.avg_smul}, \lean{Dyadic.trans_map}, \lean{Dyadic.trans_cons}, \lean{Dyadic.trans_add}, \lean{Dyadic.trans_sub}, \lean{Dyadic.trans_smul}, \lean{Dyadic.avg_trans}, \lean{Dyadic.condAvg_trans_sub}, \lean{Dyadic.avg_trans_mul}, \lean{Dyadic.sqFun_nonneg}, \lean{Dyadic.sqFun_trans_le}, \lean{Dyadic.norm_avg_le}, \lean{Dyadic.norm_condAvg_le_maxFun}, \lean{Dyadic.le_maxFun}, \lean{Dyadic.avg_sq_norm_trans_le}.\par}
+\item[Dyadic.CubicNorm] {\footnotesize\raggedright \lean{Dyadic.half_parallelogram}, \lean{Dyadic.sq_cube_step}, \lean{Dyadic.norm_cube_step}, \lean{Dyadic.runSq_cons}, \lean{Dyadic.runSq_nonneg}, \lean{Dyadic.avg_runSq_le}, \lean{Dyadic.avg_sqFun_cube_le}, \lean{Dyadic.avg_norm_cube_le}, \lean{Dyadic.young_cube}, \lean{Dyadic.cS}, \lean{Dyadic.cU}, \lean{Dyadic.cS_sq}, \lean{Dyadic.cU_sq}, \lean{Dyadic.cS_pos}, \lean{Dyadic.cU_pos}, \lean{Dyadic.sqFun_L3}, \lean{Dyadic.trans_L3}, \lean{Dyadic.eNorm}, \lean{Dyadic.eNorm_nonneg}, \lean{Dyadic.eNorm_sq}, \lean{Dyadic.eNorm_mono}, \lean{Dyadic.sum_mul_le_eNorm}, \lean{Dyadic.eNorm_add_le}, \lean{Dyadic.maxPhi}, \lean{Dyadic.maxPhi_max_le}, \lean{Dyadic.runMax_cons}, \lean{Dyadic.avg_maxPhi_le}, \lean{Dyadic.maxFun_L3}, \lean{Dyadic.avg_mul_three_le}.\par}
+\item[Dyadic.Energy] {\footnotesize\raggedright \lean{Dyadic.sum_cube_succ}, \lean{Dyadic.kOp}, \lean{Dyadic.kOp_cons_true}, \lean{Dyadic.kOp_cons_false}, \lean{Dyadic.condAvg_para}, \lean{Dyadic.sqrt_sum_sq_le}, \lean{Dyadic.sqFun_para_le}, \lean{Dyadic.rtrans}, \lean{Dyadic.rtrans_add}, \lean{Dyadic.rtrans_sub}, \lean{Dyadic.conj_rtrans}, \lean{Dyadic.cfun}, \lean{Dyadic.node}, \lean{Dyadic.energy}, \lean{Dyadic.energy_step}, \lean{Dyadic.energy_succ}, \lean{Dyadic.energy_le}, \lean{Dyadic.bLevel}, \lean{Dyadic.eNorm_le_sum}, \lean{Dyadic.vec}, \lean{Dyadic.norm_vec}, \lean{Dyadic.trans_vec}, \lean{Dyadic.norm_trans_vec}, \lean{Dyadic.sqFun_vec}, \lean{Dyadic.level_le}, \lean{Dyadic.cubic_energy}.\par}
+\item[Dyadic.Interpolation] {\footnotesize\raggedright \lean{Dyadic.kOp_map}, \lean{Dyadic.kOp_add}, \lean{Dyadic.kOp_smul}, \lean{Dyadic.kLin}, \lean{Dyadic.sum_mul_kOp}, \lean{Dyadic.trans_apply}, \lean{Dyadic.kOp_trans}, \lean{Dyadic.bLevel_pos}, \lean{Dyadic.exists_norm_eq}, \lean{Dyadic.rtrans_smul}, \lean{Dyadic.weighted_energy}, \lean{Dyadic.cPos}, \lean{Dyadic.cPos_nonneg}, \lean{Dyadic.cPos_sq}, \lean{Dyadic.exists_cube_root}, \lean{Dyadic.sup_L3_pos}, \lean{Dyadic.part}, \lean{Dyadic.part_nonneg}, \lean{Dyadic.max_neg_facts}, \lean{Dyadic.sum_part_sq}, \lean{Dyadic.part_decomp}, \lean{Dyadic.sum_part_cube_le}, \lean{Dyadic.sup_L3}, \lean{Dyadic.bil}, \lean{Dyadic.bil_antisymm}, \lean{Dyadic.sum_mul_norm_le}, \lean{Dyadic.bil_endpoint}, \lean{Dyadic.fam}, \lean{Dyadic.norm_fam}, \lean{Dyadic.fam_differentiable}, \lean{Dyadic.wLin}, \lean{Dyadic.base}, \lean{Dyadic.base_pos}, \lean{Dyadic.base_facts}, \lean{Dyadic.rpow_le_add}, \lean{Dyadic.bil_L2}, \lean{Dyadic.kOp_trans_L2}.\par}
+\item[Dyadic.Extrapolation] {\footnotesize\raggedright \lean{Dyadic.avg_holder_conj}, \lean{Dyadic.young_rpow}, \lean{Dyadic.avg_runMax_rpow_le}, \lean{Dyadic.maxFun_nonneg}, \lean{Dyadic.avg_maxFun_rpow_le}, \lean{Dyadic.rpow_cancel}, \lean{Dyadic.doob_rpow}, \lean{Dyadic.semi_avg_le}, \lean{Dyadic.TransL2}, \lean{Dyadic.avg_sq_le}, \lean{Dyadic.oscillation_trans_le}, \lean{Dyadic.trans_Lp_of_two_lt}, \lean{Dyadic.stopped}, \lean{Dyadic.stopped_cons}, \lean{Dyadic.avg_stopped}, \lean{Dyadic.maxFun_cons}, \lean{Dyadic.trans_stopped}, \lean{Dyadic.semi_stopped_le}, \lean{Dyadic.good_part_le}, \lean{Dyadic.layer_integral}, \lean{Dyadic.weighted_below_two}, \lean{Dyadic.trans_Lp_of_lt_two}.\par}
+\item[Dyadic.UmdConstant] {\footnotesize\raggedright \lean{Dyadic.leafNum}, \lean{Dyadic.leafNum_lt}, \lean{Dyadic.sOp}, \lean{Dyadic.sOp_cons_true}, \lean{Dyadic.sOp_cons_false}, \lean{Dyadic.two_mul_sOp}, \lean{Dyadic.sOp_add}, \lean{Dyadic.sOp_smul}, \lean{Dyadic.sLin}, \lean{Dyadic.hSq}, \lean{Dyadic.hSq_nonneg}, \lean{Dyadic.sq_sum_le_hSq}, \lean{Dyadic.hNorm}, \lean{Dyadic.hNorm_nonneg}, \lean{Dyadic.hNorm_sq}, \lean{Dyadic.sqrt_add_three_le}, \lean{Dyadic.hNorm_add_le}, \lean{Dyadic.hSq_smul}, \lean{Dyadic.hNorm_smul}, \lean{Dyadic.hSq_le_l1}, \lean{Dyadic.add_sq_le_succ}, \lean{Dyadic.sOp_sq_le_hSq}, \lean{Dyadic.avg_hSq_trans_le}, \lean{Dyadic.eSum}, \lean{Dyadic.eSum_bddBelow}, \lean{Dyadic.eSum_le}, \lean{Dyadic.eSum_nonneg}, \lean{Dyadic.eSum_le_hNorm}, \lean{Dyadic.exists_eSum_lt}, \lean{Dyadic.eSum_add_le}, \lean{Dyadic.eSum_smul_le}, \lean{Dyadic.tNorm}, \lean{Dyadic.tNorm_nonneg}, \lean{Dyadic.tNorm_smul_le}, \lean{Dyadic.tSemi}, \lean{Dyadic.tSemi_apply}, \lean{Dyadic.xNorm}, \lean{Dyadic.young_sq}, \lean{Dyadic.transfer}, \lean{Dyadic.bLevel_lt}, \lean{Dyadic.kOp_trans_sq_le}, \lean{Dyadic.sOp_trans_sq_le}, \lean{Dyadic.transFull}, \lean{Dyadic.consSeq}, \lean{Dyadic.transFull_le}, \lean{Dyadic.dyadic_umd_bound}.\par}
+\item[Dyadic.Separation] {\footnotesize\raggedright \lean{Dyadic.trans_Lp}, \lean{Dyadic.cExt_nonneg}, \lean{Dyadic.transFull_Lp}, \lean{Dyadic.xNorm_transL2}, \lean{Dyadic.dyadic_umd_bound_Lp}, \lean{Dyadic.dOp}, \lean{Dyadic.dOp_cons}, \lean{Dyadic.dOp_add}, \lean{Dyadic.dOp_smul}, \lean{Dyadic.dLin}, \lean{Dyadic.yNorm}, \lean{Dyadic.leafVec}, \lean{Dyadic.leafVec_cons_same}, \lean{Dyadic.leafVec_cons_not}, \lean{Dyadic.sum_leafVec}, \lean{Dyadic.dOp_zero}, \lean{Dyadic.norm_dOp_leafVec}, \lean{Dyadic.yNorm_leafVec_le}, \lean{Dyadic.rowMean}, \lean{Dyadic.dOp_const}, \lean{Dyadic.avg_leafVec}, \lean{Dyadic.altSign}, \lean{Dyadic.norm_altSign}, \lean{Dyadic.dOp_trans_leafVec}, \lean{Dyadic.yNorm_lower}, \lean{Dyadic.dyadic_umd_lower_Lp}.\par}
+\item[Dyadic.RowEnergy] {\footnotesize\raggedright \lean{Dyadic.position_cons}, \lean{Dyadic.walk_cons}, \lean{Dyadic.position_mem}, \lean{Dyadic.sOp_cons_same}, \lean{Dyadic.sOp_const}, \lean{Dyadic.sOp_trans_leafVec}.\par}
+\item[Statement] {\footnotesize\raggedright \lean{HilbertUMD.leafFintype}, \lean{HilbertUMD.nodeFintype}, \lean{HilbertUMD.card_leaf}, \lean{HilbertUMD.left}, \lean{HilbertUMD.right}, \lean{HilbertUMD.total}, \lean{HilbertUMD.total_add}, \lean{HilbertUMD.total_smul}, \lean{HilbertUMD.total_succ}, \lean{HilbertUMD.blockSum_add}, \lean{HilbertUMD.blockSum_smul}, \lean{HilbertUMD.dyadicMap}, \lean{HilbertUMD.exists_blockSum_eq}, \lean{HilbertUMD.norm_coord_le_hilbertNorm}, \lean{HilbertUMD.norm_coord_le_sumNorm}, \lean{HilbertUMD.summation_add}, \lean{HilbertUMD.summation_smul}, \lean{HilbertUMD.signedDyadic_add}, \lean{HilbertUMD.signedDyadic_smul}, \lean{HilbertUMD.summationLinear}, \lean{HilbertUMD.signedDyadicLinear}, \lean{HilbertUMD.graphNorm_apply}, \lean{HilbertUMD.eq_zero_of_graphNorm}, \lean{HilbertUMD.instAddCommGroupGraphSpace}, \lean{HilbertUMD.instModuleGraphSpace}, \lean{HilbertUMD.graphGroupNorm}, \lean{HilbertUMD.instNormedAddCommGroupGraphSpace}, \lean{HilbertUMD.instNormedSpaceGraphSpace}, \lean{HilbertUMD.instFiniteDimensionalGraphSpace}, \lean{HilbertUMD.instCompleteSpaceGraphSpace}.\par}
+\item[Zigzag] {\footnotesize\raggedright \lean{reach}, \lean{reach_mono}, \lean{reach_neg}, \lean{reach_cube}, \lean{gain_neg}, \lean{gain_mem}, \lean{gainSet_zero_le}, \lean{gainSet_le}, \lean{bddAbove_gainSet}, \lean{midpoint_step}, \lean{abs_midpoint_step}, \lean{concaveOn_of_midpoint}.\par}
+\item[Filtration] {\footnotesize\raggedright \lean{zigStep}, \lean{continuous_zigStep}, \lean{norm_zigStep}, \lean{lintegral_rpow_eq}, \lean{eLpNorm_ofReal}, \lean{splice_splice}, \lean{sum_condAvg}, \lean{cubeAlgebra}, \lean{condAvg_splice}, \lean{cube_isLpMartingale}.\par}
+\item[Models] {\footnotesize\raggedright \lean{hilbertNorm_sq}, \lean{hilbertNorm_nonneg}, \lean{hilbertNorm_zero_sq}, \lean{hilbertNorm_succ_sq}, \lean{norm_comp_equiv}, \lean{iInf_reindex}, \lean{leafPos}, \lean{leafPos_lt}, \lean{leafPos_injective}, \lean{finVec}, \lean{left_finVec}, \lean{right_finVec}, \lean{total_finVec}, \lean{hilbertNorm_finVec}, \lean{sumNorm_finVec}, \lean{summation_left}, \lean{summation_right}, \lean{dyadicMatrix_left}, \lean{dyadicMatrix_right}, \lean{summation_finVec}, \lean{signedDyadic_finVec}, \lean{finToLeaf_leafToFin}, \lean{cubeOf}, \lean{cubeOf_injective}, \lean{cubeVec}, \lean{left_cubeVec}, \lean{right_cubeVec}, \lean{total_cubeVec}, \lean{hilbertNorm_cubeVec}, \lean{sumNorm_cubeVec}, \lean{summation_cubeVec}, \lean{signedDyadic_cubeVec}, \lean{cubeToLeaf_leafToCube}, \lean{realPart}, \lean{total_complexVec}, \lean{total_realPart}, \lean{blockSum_complexVec}, \lean{blockSum_realPart}, \lean{hilbertNorm_complexVec}, \lean{hilbertNorm_realPart_le}, \lean{sumNorm_complexVec}, \lean{max_norm_complexVec}.\par}
+\item[Transference] {\footnotesize\raggedright \lean{trans_intertwine}, \lean{DyadicBound.of_embedding}, \lean{DyadicBound.mono}, \lean{norm_eq_xNorm}, \lean{norm_graph_le}, \lean{unitVec}, \lean{realSign}, \lean{norm_test}, \lean{norm_realSign}, \lean{nontrivial_graphSpace}.\par}
+\item[HilbertConstant] {\footnotesize\raggedright \lean{isHilbertPV_iff}, \lean{eLpNorm_lt_top_of_compact}, \lean{HilbertEstimate.of_embedding}, \lean{HilbertEstimate.of_addMonoidHom}, \lean{hbar_le}, \lean{le_hbar}, \lean{completeSpace_line}, \lean{lineConstant_le}.\par}
+\item[Comparison] {\footnotesize\raggedright \lean{ofReal_two}, \lean{sqrt_succ_le}, \lean{estimate_of_lineConstant_le}.\par}
+\item[Extrapolation.Maximal] {\footnotesize\raggedright \lean{Extrapolation.lintegral_rpow_neg_le}, \lean{Extrapolation.exists_sparse_subcover}, \lean{Extrapolation.le_uncMax}, \lean{Extrapolation.measurable_uncMax}, \lean{Extrapolation.strongConst}, \lean{Extrapolation.strongConst_pos}.\par}
+\item[Extrapolation.Cells] {\footnotesize\raggedright \lean{Extrapolation.add_rpow_le_two_mul}, \lean{Extrapolation.cellPt}, \lean{Extrapolation.cell_subset}, \lean{Extrapolation.sum_cells}, \lean{Extrapolation.cellAvg_true}, \lean{Extrapolation.cellAvg_false}, \lean{Extrapolation.mean_halves}, \lean{Extrapolation.avg_cellAvg}, \lean{Extrapolation.mean_sub_const}, \lean{Extrapolation.norm_mean_le}, \lean{Extrapolation.mean_norm_nonneg}, \lean{Extrapolation.avg_norm_cellAvg_sub}, \lean{Extrapolation.integral_rpow_le_cells}.\par}
+\item[Extrapolation.Above] {\footnotesize\raggedright \lean{Extrapolation.hilbert_add}, \lean{Extrapolation.aboveConst_pos}.\par}
+\item[Extrapolation.Duality] {\footnotesize\raggedright \lean{Extrapolation.closure_skew_closure}, \lean{Extrapolation.integrable_tame}.\par}
+\item[Extrapolation.AllExponents] {\footnotesize\raggedright \lean{avg_rpow_ge}.\par}
+\end{description}
+%end inventory
+
+\subsection*{Numerical tests}
+A script in the repository tests in floating-point arithmetic the moments in the proof of Proposition~\ref{prop:betalower}, the growth of the integral in Section~\ref{sec:energy} for $n\le8$, the inequality of Lemma~\ref{lem:oscillation} on examples, and the arithmetic of the constants, together with altered assertions which are found to be false. Theorem~\ref{thm:dyadic} and Theorem~\ref{thm:extrapolation} are not tested. These tests are not part of any proof.
+
+\begin{thebibliography}{99}
+\bibitem{Bo83} J.~Bourgain, \emph{Some remarks on Banach spaces in which martingale difference sequences are unconditional}, Ark.\ Mat.\ \textbf{21} (1983), no.~2, 163--168, \href{https://doi.org/10.1007/BF02384306}{doi:10.1007/BF02384306}.
+\bibitem{Bu81} D.~L.~Burkholder, \emph{A geometrical characterization of Banach spaces in which martingale difference sequences are unconditional}, Ann.\ Probab.\ \textbf{9} (1981), no.~6, 997--1011, \href{https://doi.org/10.1214/aop/1176994270}{doi:10.1214/aop/1176994270}.
+\bibitem{Bu83} D.~L.~Burkholder, \emph{A geometric condition that implies the existence of certain singular integrals of Banach-space-valued functions}, in: Conference on Harmonic Analysis in Honor of Antoni Zygmund, Vol.~I, II (Chicago, Ill., 1981), Wadsworth, Belmont, CA, 1983, pp.~270--286.
+\bibitem{Bu84} D.~L.~Burkholder, \emph{Boundary value problems and sharp inequalities for martingale transforms}, Ann.\ Probab.\ \textbf{12} (1984), no.~3, 647--702, \href{https://doi.org/10.1214/aop/1176993220}{doi:10.1214/aop/1176993220}.
+\bibitem{DP26} K.~Domelevo and S.~Petermichl, \emph{A twosided linear estimate and a dyadic reduction of the UMD Conjecture}, preprint, arXiv:2604.11273 (2026).
+\bibitem{FS72} C.~Fefferman and E.~M.~Stein, \emph{$H^p$ spaces of several variables}, Acta Math.\ \textbf{129} (1972), 137--193, \href{https://doi.org/10.1007/BF02392215}{doi:10.1007/BF02392215}.
+\bibitem{HNVW1} T.~Hyt\"onen, J.~van Neerven, M.~Veraar and L.~Weis, \emph{Analysis in Banach Spaces. Vol.~I: Martingales and Littlewood--Paley Theory}, Ergeb.\ Math.\ Grenzgeb.~(3) \textbf{63}, Springer, Cham, 2016, \href{https://doi.org/10.1007/978-3-319-48520-1}{doi:10.1007/978-3-319-48520-1}.
+\bibitem{HNVW3} T.~Hyt\"onen, J.~van Neerven, M.~Veraar and L.~Weis, \emph{Analysis in Banach Spaces. Vol.~III: Harmonic Analysis and Spectral Theory}, Ergeb.\ Math.\ Grenzgeb.~(3) \textbf{76}, Springer, Cham, 2023, \href{https://doi.org/10.1007/978-3-031-46598-7}{doi:10.1007/978-3-031-46598-7}.
+\bibitem{LvN} E.~Lorist and J.~van Neerven, \emph{The bounds $\hbar_{p,X}\lesssim(\beta_{p,X})^2$ and $\beta_{p,X}\lesssim(\hbar_{p,X})^2$ are sharp}, preprint, arXiv:2609.10444v1 (2026).
+\bibitem{LN26Lean} E.~Lorist and J.~van Neerven, \emph{Hilbert and UMD constants: Lean formalization}, version 1.0.0, 2026, revision \texttt{51cf866} of 15~October 2026, \url{https://github.com/elorist/UMD_Hilberttransform}.
+\bibitem{Ser26a} D.~Serikov, \emph{Perturbed $\rho$-dilations and constants for dyadic martingale transforms}, version 1.0.1, Lean development with paper, 2026, \href{https://doi.org/10.5281/zenodo.25544701}{doi:10.5281/zenodo.25544701}.
+\bibitem{Ser26b} D.~Serikov, \emph{A trilinear identity for the Hilbert transform and the comparison of Hilbert transform and unconditionality constants}, version 1.0.0, Lean development with paper, 2026, \href{https://doi.org/10.5281/zenodo.25545681}{doi:10.5281/zenodo.25545681}.
+\bibitem{Ser26c} D.~Serikov, \emph{The optimal exponent for local and global fractional integrals with matrix weights}, version 1.0.0, Lean development with paper, 2026, \href{https://doi.org/10.5281/zenodo.25546589}{doi:10.5281/zenodo.25546589}.
+\bibitem{Ser26d} D.~Serikov, \emph{Local matrix-weighted maximal operators, a threshold for damped singular integrals, and the transfer of regularity for kinetic shifts}, Lean development with paper, 2026, \url{https://github.com/dimaq12/local-matrix-maximal-and-kinetic-transfer-lean}.
+\bibitem{TauCeti} The Tau Ceti Contributors, \emph{TauCeti}, Lean~4 library, directories \nolinkurl{Analysis/Normed/Module/UMD} and \nolinkurl{Probability/Martingale/Burkholder}, \url{https://github.com/TauCetiProject/TauCeti}, revision \texttt{a6aa384} (22~December 2026).
+\end{thebibliography}
+\end{document}

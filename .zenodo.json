@@ -1,0 +1,59 @@
+{
+  "title": "Hilbert transform and unconditionality constants of the spaces of Lorist and van Neerven, for all exponents and for sigma-finite filtrations",
+  "description": "<p>Paper and Lean 4 formalisation. Lorist and van Neerven (arXiv:2609.10444) constructed spaces X_n and Y_n of dimension 2^n which show that the quadratic bounds between the Hilbert transform constant and the unconditionality constant of a Banach space are sharp in both directions, for every exponent 1 &lt; p &lt; &infin;. The paper gives proofs of the estimates for these spaces, over the real and over the complex numbers, for principal values which exist at every point and for martingales with respect to arbitrary sigma-finite filtrations. For p = 2 the estimates were formalised before by Lorist and van Neerven, including direct lower bounds of order &radic;n and the passage from dyadic martingales to sigma-finite filtrations. The present development takes over their definitions, adapted to Lean 4.36.0, and adds the estimates for all exponents p, the equality of the unconditionality constants for dyadic martingales and for sigma-finite filtrations for 1 &le; p &lt; &infin; (also formalised independently in the Tau Ceti library via Burkholder's zigzag-concave envelope), and smaller constants in the upper bounds of order &radic;n at p = 2 (39 for X_n and 5 for Y_n). All theorems, propositions and lemmas of the paper are formalised in Lean 4 with Mathlib; the remarks are not formalised.</p>",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Hilbert transform",
+    "UMD spaces",
+    "martingale transforms",
+    "extrapolation",
+    "finite-dimensional Banach spaces",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2609.10444",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2604.11273",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/elorist/UMD_Hilberttransform",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.25544701",
+      "relation": "isDerivedFrom",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.25545681",
+      "relation": "isDerivedFrom",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.25546589",
+      "relation": "isDerivedFrom",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/TauCetiProject/TauCeti",
+      "relation": "references",
+      "resource_type": "software"
+    }
+  ]
+}
